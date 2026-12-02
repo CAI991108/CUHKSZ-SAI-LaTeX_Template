@@ -1,4 +1,4 @@
-# Contributing to the SAI report template
+# Contributing to the SAI LaTeX template
 
 ## Where the source lives
 
@@ -63,19 +63,19 @@ Run these from the **course repository root** with a clean tree:
 make template-check
 ./templates/sai-report/scripts/check-release.sh
 
-git tag -a v1.0.0 -m "SAI report template v1.0.0"
+git tag -a vX.Y.Z -m "SAI LaTeX template vX.Y.Z"
 git push origin main
-git push origin v1.0.0
+git push origin vX.Y.Z
 
 # Mirror: the split branch should be a descendant of the public main.
-git subtree split --prefix=templates/sai-report -b template-v1
-git push https://github.com/CAI991108/CUHKSZ-SAI-LaTeX_Template.git template-v1:main
+git subtree split --prefix=templates/sai-report -b template-vX.Y.Z
+git push https://github.com/CAI991108/CUHKSZ-SAI-LaTeX_Template.git template-vX.Y.Z:main
 
-# Tag the mirror commit as v1.0.0 without clashing with the source tag.
-git tag -a public-v1.0.0 -m "SAI report template v1.0.0" template-v1
+# Tag the mirror commit as vX.Y.Z without clashing with the source tag.
+git tag -a public-vX.Y.Z -m "SAI LaTeX template vX.Y.Z" template-vX.Y.Z
 git push https://github.com/CAI991108/CUHKSZ-SAI-LaTeX_Template.git \
-  refs/tags/public-v1.0.0:refs/tags/v1.0.0
-git tag -d public-v1.0.0
+  refs/tags/public-vX.Y.Z:refs/tags/vX.Y.Z
+git tag -d public-vX.Y.Z
 
 rm -rf .git/subtree-cache
 ```

@@ -2,9 +2,9 @@
 
 <img src="assets/sai-letterhead.png" alt="香港中文大学（深圳）· 人工智能学院" width="100%">
 
-# SAI 报告 LaTeX 模板
+# SAI 通用 LaTeX 模板
 
-**香港中文大学（深圳）人工智能学院 · 中英双语报告模板**
+**香港中文大学（深圳）人工智能学院 · 中英双语通用模板**
 
 *中文 / English · XeLaTeX · 可复现构建 · 图 / 表 / 代码 / 引用 / 附录示例*
 
@@ -22,34 +22,18 @@
 
 ---
 
-## 这是什么
+**香港中文大学（深圳）人工智能学院 (SAI)** 的中英双语 LaTeX 模板：
 
-一个面向 **SAI 报告**的中英双语 LaTeX 模板。它提供：
-
-- 两个入口：`main-zh.tex`（中文）与 `main-en.tex`（英文），共享同一套
+- `main-zh.tex`（中文）与 `main-en.tex`（英文），共享同一套
   `styles/sai-report.sty`；
-- 一个 `metadata.tex`：题目、副标题、作者、学号、课程、教师、日期、logo、关键词；
-- 一个可编译的示例报告：摘要、目录、7 个正文章节、图、表、长表、代码、引用、附录；
-- 一套构建工具：环境安装、自动发现入口、biber、日志门禁、双语结构检查；
+- `metadata.tex`：题目、副标题、作者、学号、课程、教师、日期、logo、关键词；
+- 可编译的示例报告：摘要、目录、7 个正文章节、图、表、长表、代码、引用、附录；
+- 构建工具：环境安装、自动发现入口、biber、日志门禁、双语结构检查；
 - 内置 Noto CJK 字体，干净 clone 后离线可复现。
-
-**它不是什么：**
-
-- 不是 AIE3905 的评分细则、评分政策或课程材料；
-- 不是学位论文 / thesis class；
-- 不是“填完就能交”的成品：示例正文需要替换成你自己的报告。
 
 ## 快速开始
 
 ### 1 · 拿到模板
-
-课程成员（**源仓库**，模板在子目录里）：
-
-```bash
-# 私有仓库，仅课程成员
-git clone https://github.com/CAI991108/AIE3905-Criteria.git
-cd AIE3905-Criteria/templates/sai-report
-```
 
 外部用户（**发布镜像**，v1.0 起）：
 
@@ -58,8 +42,7 @@ git clone https://github.com/CAI991108/CUHKSZ-SAI-LaTeX_Template.git
 cd CUHKSZ-SAI-LaTeX_Template
 ```
 
-> 模板的源在 `AIE3905-Criteria/templates/sai-report/`；公开仓库是发布镜像，发布时从源
-> 推送（见 [`PROVENANCE.md`](PROVENANCE.md)）。
+> 公开仓库是发布镜像，发布时从源推送（见 [`PROVENANCE.md`](PROVENANCE.md)）。
 
 ### 2 · 安装 TeX 发行版
 
@@ -106,9 +89,7 @@ PDF 输出到 `tmp/main-zh.pdf` 与 `tmp/main-en.pdf`。
 - 日志门禁：`errors`、`Overfull/Underfull`、`Missing character` 三项任一非零，构建
   返回非零。`ignored error:`（longtable 分页的已知重载报错）不计入错误。
 
-VS Code：把 **`templates/sai-report`** 作为工作区打开，默认 recipe 是
-`latexmk (xelatex + biber)`，输出到 `tmp/`。如果打开的是仓库根目录，模板自带的
-`.vscode/settings.json` 不会自动生效。
+把模板目录作为工作区打开；默认 recipe 是 `latexmk (xelatex + biber)`，输出到 `tmp/`。
 
 ## 第一次使用改哪里
 
@@ -130,7 +111,7 @@ VS Code：把 **`templates/sai-report`** 作为工作区打开，默认 recipe �
 ## 目录结构
 
 ```
-templates/sai-report/                   # 公开镜像里就是仓库根目录
+CUHKSZ-SAI-LaTeX_Template/   # 公开镜像仓库根目录
 ├── main-zh.tex · main-en.tex           # 中英入口：\input 章节、打印参考文献与附录
 ├── metadata.tex                        # 唯一需要改的元数据文件
 ├── styles/sai-report.sty               # 共享样式：字体、页面、页眉页脚、标题页、表格/代码辅助
@@ -186,7 +167,9 @@ templates/sai-report/                   # 公开镜像里就是仓库根目录
 - **表。** 普通表用 `table` + `\formaltable` + `tabularx`（`Y` 列自动换行）；结果表
   可以用 `booktabs`；跨页表用 `longtable`，用 `\endhead` 重复表头，不要给
   `\endfoot` 只放一个 `\hline`。
-- **代码。** 默认用 `minted`，需要 `-shell-escape` 与 Pygments；构建脚本已经传好参数。如果环境不允许 shell-escape（例如部分 Overleaf 套餐），加载样式时加 `plaincode`，改用 `listings`，不需要 Pygments：`\usepackage[cjk,plaincode]{styles/sai-report}`。
+- **代码。** 默认用 `minted`，需要 `-shell-escape` 与 Pygments；构建脚本已经传好参数。
+  如果环境不允许 shell-escape（例如部分 Overleaf 套餐），加载样式时加 `plaincode`，
+  改用 `listings`，不需要 Pygments：`\usepackage[cjk,plaincode]{styles/sai-report}`。
   示例见 `code/example.py` 与 `sections/*/04-implementation.tex`。
 - **引用。** `biblatex` numeric + `biber`；正文写 `\cite{key}`，入口里已经调用
   `\printbibliography`。
@@ -194,70 +177,8 @@ templates/sai-report/                   # 公开镜像里就是仓库根目录
 - **页面。** A4，版心 170mm × 241mm，11pt；标题页 + 页眉 logo + 页脚日期/页码/课程。
 - **构建产物。** `tmp/` 是临时目录，不要提交；`make clean` 或 `--clean` 会清掉。
 
-## 字体、许可与 logo
-
-| 范围 | 许可 |
-| --- | --- |
-| 模板、脚本、文档 | **MIT** © 2026 Zijin CAI and contributors，见 [`LICENSE`](LICENSE) |
-| Noto Serif SC / Noto Sans SC | **SIL OFL 1.1**，见 [`fonts/LICENSE.txt`](fonts/LICENSE.txt) |
-| Latin Modern | TeX 发行版自带，GUST 字体许可 |
-| 学院抬头 logo | **不覆盖** MIT；仅用于 SAI 课程/成员文档，见 [`assets/README.md`](assets/README.md) |
-
-字体上游：<https://github.com/notofonts/noto-cjk>。
-
-**替换 logo：** 把 `assets/sai-letterhead.png` 换成自己的抬头图，保持
-`metadata.tex` 的 `\SAIReportLogo` 指向它；如果不想用抬头图，设置
-`\SAIReportLogo{}`，并用 `\usepackage[nologo]{styles/sai-report}` 加载样式。
-公开模板里不要放未授权的合作方 logo、真实学生数据或课程内部政策。
-
-## 课程专用内容放哪
-
-课程评分细则、cohort policy、补评/缺席规则等属于课程仓库，不属于模板。AIE3905 的
-LaTeX 课程材料放在源仓库的 `docs/guidance/latex/week7-milestone/`；模板里只保留通用
-骨架、示例与工具。不要在 `templates/sai-report/` 里复制课程评分政策。
-
-课程报告要用模板时，有两个做法：
-
-1. 复制整个 `templates/sai-report/` 到自己的目录，再改 `metadata.tex` 与 `sections/`；
-2. 在自己的文档里把 `\SAIAssetRoot` 指向模板的 `fonts/` 与 `assets/`，并
-   `\usepackage[...]{.../styles/sai-report}`，只维护自己的正文。
-
-## 故障排查
-
-| 现象 | 处理 |
-| --- | --- |
-| `xelatex was not found` | 安装 TeX Live / MiKTeX，或先跑 setup 脚本 |
-| `fontspec` / `ctex` 找不到字体 | 确认 `fonts/` 下四个 OTF 存在；`\SAIAssetRoot` 指向包含 `fonts/` 的目录 |
-| `minted` 报 `pygmentize` | 安装 Pygments；`-shell-escape` 已由构建脚本传入 |
-| `biber was not found` / 引用为空 | 安装 biber；`build.sh` / `build.ps1` 会自动运行 |
-| 日志有 `ignored error:` | longtable 分页的已知重载报错，构建脚本已排除，不算失败 |
-| `headheight is too small` | 抬头图高于 18.5mm；改 `styles/sai-report.sty` 的 geometry 或用 `[nologo]` |
-| `Overfull` / `Underfull` | 构建会失败；检查窄列、长 URL、不可断词或表格列宽 |
-| Windows 不能运行 `.ps1` | 用 `scripts\build.cmd` / `scripts\setup.cmd` |
-| Overleaf | 需要 XeLaTeX + 仓库内字体；如果 minted/shell-escape 受限，加载样式时加 `plaincode`（`\usepackage[cjk,plaincode]{styles/sai-report}`），代码块改用 `listings` |
-
-## 发布与版本
-
-- **源**：`AIE3905-Criteria` 仓库的 `templates/sai-report/`。
-- **发布镜像**：<https://github.com/CAI991108/CUHKSZ-SAI-LaTeX_Template>。发布流程：
-  在源仓库打 tag，`git subtree split --prefix=templates/sai-report`，推送到镜像仓库，
-  再在镜像仓库打同名 tag。见 [`PROVENANCE.md`](PROVENANCE.md) 与
-  [`CONTRIBUTING.md`](CONTRIBUTING.md)。
-- **版本**：v1.0.x 是通用报告模板的首个系列；之后的模板改动先改源仓库，再发布镜像。
-- **发布前检查**：在模板目录运行 `./scripts/check-release.sh`（需要 XeLaTeX）；只想检查已有 PDF 时用 `--skip-build`。
-- **Windows 验收**：`windows-miktex` workflow 在 `v*` tag 和手动触发时跑真实 Windows + MiKTeX 构建（约 8 分钟）；日常 push 只走 `template.yml` 的 TeX Live 构建。
-- 公开仓库旧 issue #5–#10（课程细则时代）由源仓库 map #1 接管，发布时逐条关闭并附指针。
-
 ## 许可
 
 模板代码与文档使用 MIT；内置字体的许可是独立的 SIL OFL 1.1；学院 logo 不在 MIT 范围内。
 完整说明见 [`LICENSE`](LICENSE)、[`fonts/LICENSE.txt`](fonts/LICENSE.txt)、
 [`NOTICE.md`](NOTICE.md) 与 [`assets/README.md`](assets/README.md)。
-
-## 相关文档
-
-- [`PROVENANCE.md`](PROVENANCE.md) — 从独立模板仓库迁入的来源与维护关系
-- [`NOTICE.md`](NOTICE.md) — 字体、logo 与第三方资源的许可说明
-- [`assets/README.md`](assets/README.md) — 抬头图的使用边界与替换方式
-- [`docs/xelatex-notes.md`](docs/xelatex-notes.md) — XeLaTeX 踩坑与验证清单
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) — 发布前检查清单
