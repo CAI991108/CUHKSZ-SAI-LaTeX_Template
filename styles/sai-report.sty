@@ -23,7 +23,7 @@
 %  Everything a student normally edits lives in metadata.tex, not here.
 % ============================================================================
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{sai-report}[2026/12/06 v1.2 SAI report template]
+\ProvidesPackage{sai-report}[2026/12/06 v1.2.1 SAI report template]
 
 % ---------------------------------------------------------------------------
 %  Options
@@ -230,12 +230,19 @@
 %  Each macro wraps the whole phrase in one link ("Figure 3" is clickable as a
 %  unit, not just the number) and takes its wording from the language block, so
 %  the same source renders as "Section 4" or "第 4 节".
+%
+%  Defined at \begin{document} rather than here: a report written for v1.1 may
+%  define \secref and friends itself (the TRR template did), and a plain
+%  \newcommand would then fail with "command already defined".  \providecommand
+%  keeps the document's own version when there is one.
 % ---------------------------------------------------------------------------
-\newcommand{\secref}[1]{\SAIrefSection{#1}}
-\newcommand{\figref}[1]{\SAIrefFigure{#1}}
-\newcommand{\tabref}[1]{\SAIrefTable{#1}}
-\newcommand{\appref}[1]{\SAIrefAppendix{#1}}
-\newcommand{\secsref}[2]{\SAIrefSections{#1}{#2}}
+\AtBeginDocument{%
+    \providecommand{\secref}[1]{\SAIrefSection{#1}}%
+    \providecommand{\figref}[1]{\SAIrefFigure{#1}}%
+    \providecommand{\tabref}[1]{\SAIrefTable{#1}}%
+    \providecommand{\appref}[1]{\SAIrefAppendix{#1}}%
+    \providecommand{\secsref}[2]{\SAIrefSections{#1}{#2}}%
+}
 
 \captionsetup{font=small, labelfont=bf}
 \setlength{\emergencystretch}{3em}
@@ -387,8 +394,15 @@
 % Fixed-width columns for tables that need an exact measure (L = left,
 % C = centred).  Use \formaltable as usual; the width argument keeps narrow
 % columns from stretching to the full text block.
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+%
+% Deferred to \begin{document}, like the reference macros below: a report
+% written for v1.1 may already have created L or C itself, and redefining a
+% column type that exists only warns and then silently changes the document's
+% table widths.
+\AtBeginDocument{%
+    \@ifundefined{NC@find@L}{\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}}{}%
+    \@ifundefined{NC@find@C}{\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}}{}%
+}
 
 \newcommand{\formaltable}{%
     \small
