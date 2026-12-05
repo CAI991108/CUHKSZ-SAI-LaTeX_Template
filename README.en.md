@@ -27,7 +27,10 @@ A bilingual LaTeX template for **CUHK-Shenzhen School of Artificial Intelligence
 - `main-zh.tex` (Chinese) and `main-en.tex` (English), sharing `styles/sai-report.sty`;
 - `metadata.tex`: title, subtitle, author, student ID, course, instructor, date, logo and keywords;
 - a compilable example report: abstract, table of contents, seven sections, figure, tables, long table, code, citations and appendix;
-- build tooling: environment setup, entry-point discovery, biber, log gate and bilingual parity check;
+- cross-reference macros, five table column types and an optional split front matter, so a report
+  does not have to rebuild them in its own directory;
+- build tooling: environment setup, entry-point discovery, biber, log gate (including undefined
+  references and duplicated words) and bilingual parity check;
 - vendored Noto CJK fonts, so a clean clone builds offline.
 
 ## Quick start
@@ -88,9 +91,11 @@ The PDFs are written to `tmp/main-zh.pdf` and `tmp/main-en.pdf`.
   the output directory first; `--outdir build` writes elsewhere.
 - When a document has a bibliography, the script runs `biber` after the first pass and
   then adds two XeLaTeX passes.
-- Log gate: any non-zero count of errors, `Overfull`/`Underfull` boxes or
-  `Missing character` fails the build. `ignored error:` lines (the known longtable
-  page-split recovery message) are excluded.
+- Log gate: any non-zero count of errors, `Overfull`/`Underfull` boxes,
+  `Missing character` or undefined references/citations fails the build.
+  `ignored error:` lines (the known longtable page-split recovery message) are excluded.
+- Text check: the English sources are scanned for words that were accidentally doubled
+  (`the the`). The check needs `python3` and is skipped, with a warning, when it is missing.
 
 Open the template directory as the workspace; the default recipe is
 `latexmk (xelatex + biber)` and writes to `tmp/`.
@@ -100,6 +105,7 @@ Open the template directory as the workspace; the default recipe is
 | Change | File |
 | --- | --- |
 | Title, subtitle, author, student ID, course, instructor, date, logo, keywords | [`metadata.tex`](metadata.tex) (ZH/EN blocks) |
+| Optional: `\SAIReportTerm`, `\SAIReportAY`, `\SAIReportType`, `\SAIReportDateLong`, `\SAIReportTitleSize` | [`metadata.tex`](metadata.tex); empty by default |
 | Abstract | `frontmatter/zh/abstract.tex` / `frontmatter/en/abstract.tex` |
 | Section prose | `sections/zh/*.tex` / `sections/en/*.tex` |
 | Add or remove sections | the `\input` lines in `main-zh.tex` / `main-en.tex` |
@@ -160,8 +166,9 @@ CUHKSZ-SAI-LaTeX_Template/   # repository root in the public mirror
   python3 scripts/check-parity.py
   ```
 
-  It compares heading levels, label order, the cite/ref multisets and the number of
-  figures, tables and longtables. CI runs it too.
+  It compares heading levels, label order, the cite/ref multisets, the keys used by
+  `\secref`/`\figref`/`\tabref`/`\appref`/`\secsref`, and the number of figures,
+  tables and longtables. CI runs it too.
 - If you change one language first, keep the other side structurally complete;
   otherwise the parity check fails.
 - Figure/table numbers, section order and citation keys must match in both languages.
@@ -169,11 +176,19 @@ CUHKSZ-SAI-LaTeX_Template/   # repository root in the public mirror
 ## Typography conventions
 
 - **Figures.** Use `figure` + `\includegraphics` + `\caption` + `\label`, then
-  `\figsource{...}` after the caption. Reference with `图~\ref{...}` in Chinese and
-  `Figure~\ref{...}` in English.
-- **Tables.** Use `table` + `\formaltable` + `tabularx` (the `Y` column wraps) for
-  formal tables; `booktabs` for results; `longtable` with `\endhead` for tables that
-  break across pages. Do not put only an `\hline` in `\endfoot`.
+  `\figsource{...}` after the caption.
+- **Cross-references.** Use `\secref{...}`, `\figref{...}`, `\tabref{...}`,
+  `\appref{...}` and `\secsref{...}{...}`. The whole phrase becomes one link, and the
+  wording follows the language: "Figure 3" in English, "图 3" in Chinese. Writing
+  `Figure~\ref{...}` by hand still works but is no longer needed.
+- **Tables.** Use `table` + `\formaltable` + `tabularx` for formal tables;
+  `booktabs` for results; `longtable` with `\endhead` for tables that break across
+  pages. Do not put only an `\hline` in `\endfoot`. Five column types are available:
+  `Y` (wraps to fill), `B` (3.2 cm), `N` (1.5 cm) and the fixed-width `L{..}` /
+  `C{..}`.
+- **Title page.** Each field is printed as a label and a value; `\SAIReportDateLong`
+  overrides the date shown there without touching the footer. A long title can be broken
+  with `\\` and scaled with `\SAIReportTitleSize`.
 - **Code.** The default is `minted`, which needs `-shell-escape` and Pygments; the build
   scripts handle both. If the environment blocks shell-escape (some Overleaf plans), add
   `plaincode` to the style options: `\usepackage[plaincode]{styles/sai-report}`; code
@@ -187,6 +202,25 @@ CUHKSZ-SAI-LaTeX_Template/   # repository root in the public mirror
   date, page number and course.
 - **Build output.** `tmp/` is disposable; do not commit it. `make clean` or `--clean`
   empties it.
+
+## Style options
+
+The entry points load `styles/sai-report` with options; all are optional.
+
+| Option | Effect |
+| --- | --- |
+| `cjk` | Load ctex and the vendored Noto CJK fonts (Chinese documents). |
+| `nologo` | Suppress the letterhead; the top margin shrinks. |
+| `plaincode` | Use `listings` instead of `minted` (no shell-escape, no Pygments). |
+| `links` | Colour internal, citation and url links. The default hides borders. |
+| `splitfrontmatter` | Abstract on its own page, contents limited to two levels, bibliography on a new page. |
+
+```latex
+\usepackage[cjk,splitfrontmatter,links]{styles/sai-report}
+```
+
+`splitfrontmatter` changes pagination, so it is off by default: a document written for
+v1.1 keeps its page numbers until you opt in.
 
 ## Licence
 

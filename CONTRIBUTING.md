@@ -27,20 +27,29 @@ in this directory. It lives under `docs/guidance/latex/` in the course repositor
    ./scripts/build.sh --clean --all
    ```
 
-3. Keep the gate green: 0 errors, 0 overfull/underfull boxes, 0 missing characters. The
-   only tolerated log line is `ignored error:` from a `longtable` page split; the build
-   script excludes it.
+3. Keep the gate green: 0 errors, 0 overfull/underfull boxes, 0 missing characters and
+   0 undefined references or citations. The only tolerated log line is `ignored error:`
+   from a `longtable` page split; the build script excludes it. The build also runs
+   `scripts/check-text.py`, which fails on a word repeated twice in a row.
+   Windows: `.\scripts\build.ps1 -All`; macOS/Linux: `./scripts/build.sh --all`.
 4. If you add a LaTeX package, add it to **both** `scripts/setup-texlive.sh` and
    `scripts/setup-miktex.ps1`, and to the package table in `README.md` / `README.en.md`.
 5. If you add an asset, put report figures in `figures/` and branding in `assets/`, and
    update [`NOTICE.md`](NOTICE.md) when its licence is not MIT.
 6. Keep the Chinese and English sections structurally identical: same heading levels,
-   labels, citation keys and cross-references. `check-parity.py` enforces this.
+   labels, citation keys, cross-references and reference-macro keys. `check-parity.py`
+   enforces this.
+7. If you add a style option, document it in the options table of `README.md` and
+   `README.en.md`, and keep the default behaviour unchanged unless the release notes say
+   otherwise: downstream documents pin their pagination.
 
 ## Pre-release checklist
 
 - [ ] Clean tree; no `tmp/`, no `*.aux`, no local PDFs committed.
-- [ ] `make template-check` passes (parity + 0/0/0 for `main-zh` and `main-en`).
+- [ ] `make template-check` passes (parity + 0/0/0 for `main-zh` and `main-en`, plus the
+      text check).
+- [ ] Every non-default option builds: `links` and `splitfrontmatter` at least once each,
+      and a document with `plaincode` still compiles without Pygments.
 - [ ] `./scripts/check-release.sh` passes (grep, PDF metadata, A4, fonts).
 - [ ] A clean copy of the template builds with only the repository scripts:
       `git archive` the template to a temporary directory, then run
@@ -52,6 +61,8 @@ in this directory. It lives under `docs/guidance/latex/` in the course repositor
       `windows-miktex.yml` in this directory) build the same files and upload the PDFs.
       `windows-miktex` runs on the release tag; check it before announcing the release.
 - [ ] Update `README.md`, `README.en.md` and `NOTICE.md` if the user-facing surface changed.
+- [ ] Bump the `\ProvidesPackage` version in `styles/sai-report.sty` to the tag you are
+      about to create.
 - [ ] Tag `vX.Y.Z`; split the subtree; push the mirror; tag the mirror; attach the PDFs.
 - [ ] Close the superseded public issues (#5–#10) with pointers to the new map/tag.
 

@@ -28,7 +28,9 @@
   `styles/sai-report.sty`；
 - `metadata.tex`：题目、副标题、作者、学号、课程、教师、日期、logo、关键词；
 - 可编译的示例报告：摘要、目录、7 个正文章节、图、表、长表、代码、引用、附录；
-- 构建工具：环境安装、自动发现入口、biber、日志门禁、双语结构检查；
+- 交叉引用宏、5 种表格列型、可选的拆分前置页，报告目录里不用再自己造一遍；
+- 构建工具：环境安装、自动发现入口、biber、日志门禁（含未定义引用与重复词）、
+  双语结构检查；
 - 内置 Noto CJK 字体，干净 clone 后离线可复现。
 
 ## 快速开始
@@ -86,8 +88,9 @@ PDF 输出到 `tmp/main-zh.pdf` 与 `tmp/main-en.pdf`。
 - 默认构建全部 `main-*.tex`；`--doc main-en` 只编一份；`--clean` 先清空输出目录；
   `--outdir build` 换输出目录。
 - 文档有参考文献时，脚本会在第一遍后自动运行 `biber`，再补两遍 XeLaTeX。
-- 日志门禁：`errors`、`Overfull/Underfull`、`Missing character` 三项任一非零，构建
-  返回非零。`ignored error:`（longtable 分页的已知重载报错）不计入错误。
+- 日志门禁：`errors`、`Overfull/Underfull`、`Missing character`、未定义引用/引用文献
+  四项任一非零，构建返回非零。`ignored error:`（longtable 分页的已知重载报错）不计入错误。
+- 文字检查：扫描英文源里的重复词（如 `the the`）。需要 `python3`，缺失时只警告、跳过。
 
 把模板目录作为工作区打开；默认 recipe 是 `latexmk (xelatex + biber)`，输出到 `tmp/`。
 
@@ -96,6 +99,7 @@ PDF 输出到 `tmp/main-zh.pdf` 与 `tmp/main-en.pdf`。
 | 想改什么 | 改哪里 |
 | --- | --- |
 | 题目、副标题、作者、学号、课程、教师、日期、logo、关键词 | [`metadata.tex`](metadata.tex)（中英分块） |
+| 可选：`\SAIReportTerm`、`\SAIReportAY`、`\SAIReportType`、`\SAIReportDateLong`、`\SAIReportTitleSize` | [`metadata.tex`](metadata.tex)，默认留空 |
 | 摘要 | `frontmatter/zh/abstract.tex` / `frontmatter/en/abstract.tex` |
 | 正文章节 | `sections/zh/*.tex` / `sections/en/*.tex` |
 | 增加或删除章节 | `main-zh.tex` / `main-en.tex` 里的 `\input` 行 |
@@ -155,18 +159,24 @@ CUHKSZ-SAI-LaTeX_Template/   # 公开镜像仓库根目录
   python3 scripts/check-parity.py
   ```
 
-  它会比对标题层级、label 顺序、cite/ref 多重集、图/表/长表数量。CI 也会跑。
+  它会比对标题层级、label 顺序、cite/ref 多重集、`\secref`/`\figref`/`\tabref`/
+  `\appref`/`\secsref` 用到的 key、图/表/长表数量。CI 也会跑。
 - 只改一种语言时，另一边至少保留同样的结构；否则 parity 检查会失败。
 - 图表编号、章节顺序与引用键在两边必须相同；不要一边加图、另一边忘了加。
 
 ## 排版约定
 
 - **图。** 用 `figure` + `\includegraphics` + `\caption` + `\label`，并在 caption 后
-  用 `\figsource{...}` 写来源。中文引用写 `图~\ref{...}`，英文写
-  `Figure~\ref{...}`。
-- **表。** 普通表用 `table` + `\formaltable` + `tabularx`（`Y` 列自动换行）；结果表
-  可以用 `booktabs`；跨页表用 `longtable`，用 `\endhead` 重复表头，不要给
-  `\endfoot` 只放一个 `\hline`。
+  用 `\figsource{...}` 写来源。
+- **交叉引用。** 用 `\secref{...}`、`\figref{...}`、`\tabref{...}`、`\appref{...}`
+  与 `\secsref{...}{...}`。整句变成一个链接，措辞随语言变：英文印 “Figure 3”，
+  中文印 “图 3”。手写 `Figure~\ref{...}` 仍然可用，但已经不需要。
+- **表。** 普通表用 `table` + `\formaltable` + `tabularx`；结果表可以用 `booktabs`；
+  跨页表用 `longtable`，用 `\endhead` 重复表头，不要给 `\endfoot` 只放一个
+  `\hline`。可用列型 5 个：`Y`（占满自动换行）、`B`（3.2cm）、`N`（1.5cm），
+  以及定宽的 `L{..}` / `C{..}`。
+- **标题页。** 每个字段印成「标签 + 值」；`\SAIReportDateLong` 只改标题页的日期，
+  不影响页脚。长标题可以用 `\\` 指定断点，用 `\SAIReportTitleSize` 调字号。
 - **代码。** 默认用 `minted`，需要 `-shell-escape` 与 Pygments；构建脚本已经传好参数。
   如果环境不允许 shell-escape（例如部分 Overleaf 套餐），加载样式时加 `plaincode`，
   改用 `listings`，不需要 Pygments：`\usepackage[cjk,plaincode]{styles/sai-report}`。
@@ -176,6 +186,24 @@ CUHKSZ-SAI-LaTeX_Template/   # 公开镜像仓库根目录
 - **附录。** 在 `\appendix` 之后写 `\section{...}`；示例是“补充材料”。
 - **页面。** A4，版心 170mm × 241mm，11pt；标题页 + 页眉 logo + 页脚日期/页码/课程。
 - **构建产物。** `tmp/` 是临时目录，不要提交；`make clean` 或 `--clean` 会清掉。
+
+## 样式选项
+
+入口文件加载 `styles/sai-report` 时传选项，全部可选。
+
+| 选项 | 作用 |
+| --- | --- |
+| `cjk` | 加载 ctex 与内置 Noto CJK 字体（中文文档）。 |
+| `nologo` | 不印页眉信头，上边距相应缩小。 |
+| `plaincode` | 用 `listings` 代替 `minted`（不需要 shell-escape 与 Pygments）。 |
+| `links` | 给内部链接、引用与 URL 上色；默认隐藏边框。 |
+| `splitfrontmatter` | 摘要独立成页、目录只到两级、参考文献另起一页。 |
+
+```latex
+\usepackage[cjk,splitfrontmatter,links]{styles/sai-report}
+```
+
+`splitfrontmatter` 会改变分页，所以默认关闭：为 v1.1 写的文档在显式打开之前，页码不变。
 
 ## 许可
 
