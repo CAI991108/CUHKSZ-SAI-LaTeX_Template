@@ -139,6 +139,18 @@ BUILT=0
 # directory, so every build runs from the template root.
 cd "${ROOT}" || exit 1
 
+# The log gate cannot see prose problems.  Check the English sources for words
+# that were accidentally doubled ("the the").  Skipped, with a warning, on a
+# TeX-only machine without python3.
+if command -v python3 >/dev/null 2>&1; then
+    if ! python3 "${ROOT}/scripts/check-text.py"; then
+        printf '    \033[31mtext check failed\033[0m\n'
+        FAILURES=$((FAILURES + 1))
+    fi
+else
+    printf '\033[33mwarning: python3 not found; skipped the duplicated-word check.\033[0m\n'
+fi
+
 run_xelatex() {
     local doc="$1"
     xelatex \
@@ -202,11 +214,14 @@ for doc in "${DOCS[@]}"; do
         errors=$(awk '/\.tex:[0-9]+:/ && !/ignored error:/ {n++} END {print n + 0}' "${LOG}")
         boxes=$(awk '/Overfull|Underfull/ {n++} END {print n + 0}' "${LOG}")
         missing=$(awk '/Missing character/ {n++} END {print n + 0}' "${LOG}")
+        # An undefined \ref or \cite prints "??" in the PDF and only a warning
+        # in the log; a clean-looking build can therefore be broken.
+        undefined=$(awk '/Reference .* undefined|Citation .* undefined|There were undefined/ {n++} END {print n + 0}' "${LOG}")
 
-        printf '    %d pass(es), %d error(s), %d box(es), %d missing character(s)\n' \
-            "${passes}" "${errors}" "${boxes}" "${missing}"
+        printf '    %d pass(es), %d error(s), %d box(es), %d missing character(s), %d undefined reference(s)\n' \
+            "${passes}" "${errors}" "${boxes}" "${missing}" "${undefined}"
 
-        if [ "${errors}" -gt 0 ] || [ "${boxes}" -gt 0 ] || [ "${missing}" -gt 0 ]; then
+        if [ "${errors}" -gt 0 ] || [ "${boxes}" -gt 0 ] || [ "${missing}" -gt 0 ] || [ "${undefined}" -gt 0 ]; then
             printf '    \033[31mnot clean - see %s\033[0m\n' "${LOG#"${ROOT}/"}"
             doc_failures=$((doc_failures + 1))
         fi

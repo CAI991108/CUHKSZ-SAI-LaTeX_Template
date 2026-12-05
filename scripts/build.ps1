@@ -15,8 +15,9 @@
     pass is added so that the bibliography settles.
 
     A document is clean only when its log has zero real errors, zero
-    overfull/underfull boxes and zero missing characters.  Any failure returns a
-    non-zero exit code.
+    overfull/underfull boxes, zero missing characters and zero undefined
+    references or citations.  The English sources are also checked for words
+    that were accidentally doubled.  Any failure returns a non-zero exit code.
 
 .PARAMETER Document
     Base name of one document, without the .tex extension.
@@ -109,6 +110,24 @@ if ($All -or -not $Document) {
 }
 else {
     $documents = @($Document)
+}
+
+# The log gate cannot see prose problems.  Check the English sources for words
+# that were accidentally doubled ("the the").  Skipped, with a warning, when
+# python is not available.
+$textFailures = 0
+$python = Resolve-Tool 'python' $searchDirs
+if (-not $python) { $python = Resolve-Tool 'python3' $searchDirs }
+$textCheck = Join-Path $PSScriptRoot 'check-text.py'
+if ($python -and (Test-Path -LiteralPath $textCheck)) {
+    & $python $textCheck
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host 'text check failed (duplicated words, see above)' -ForegroundColor Red
+        $textFailures++
+    }
+}
+else {
+    Write-Host 'warning: python was not found; skipped the duplicated-word check.' -ForegroundColor Yellow
 }
 
 $outDirFull = [System.IO.Path]::GetFullPath($outDir)
@@ -204,10 +223,13 @@ try {
             $errors = ([regex]'\.tex:\d+:(?! ignored error:)').Matches($logText).Count
             $boxes = ([regex]'(Overfull|Underfull)').Matches($logText).Count
             $missing = ([regex]'Missing character').Matches($logText).Count
+            # An undefined \ref or \cite prints "??" in the PDF and only a
+            # warning in the log; a clean-looking build can therefore be broken.
+            $undefined = ([regex]'Reference .* undefined|Citation .* undefined|There were undefined').Matches($logText).Count
 
-            Write-Host "    $passes pass(es), $errors error(s), $boxes box(es), $missing missing character(s)"
+            Write-Host "    $passes pass(es), $errors error(s), $boxes box(es), $missing missing character(s), $undefined undefined reference(s)"
 
-            if ($errors -gt 0 -or $boxes -gt 0 -or $missing -gt 0) {
+            if ($errors -gt 0 -or $boxes -gt 0 -or $missing -gt 0 -or $undefined -gt 0) {
                 Write-Host "    not clean - see $doc.log" -ForegroundColor Red
                 $docFailures++
             }
@@ -237,6 +259,8 @@ try {
 finally {
     Pop-Location
 }
+
+if ($textFailures -gt 0) { $failures++ }
 
 Write-Host ''
 if ($failures -eq 0) {
