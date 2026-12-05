@@ -4,7 +4,7 @@
 \subsection{系统概览}
 \label{sec:overview}
 
-系统由三个阶段组成，如图~\ref{fig:pipeline} 所示。第一阶段接收文档与元数据；第二阶段
+系统由三个阶段组成，如\figref{fig:pipeline} 所示。第一阶段接收文档与元数据；第二阶段
 用分类器给出主题标签与置信度，并用声明抽取器给出支持该标签的原文片段；第三阶段把
 低置信度或证据不足的条目转交人工审阅。审阅者可以接受、修改或拒绝模型的提议，所有
 动作写入审计记录。
@@ -14,7 +14,7 @@
   \includegraphics[width=0.86\textwidth]{figures/example-figure.pdf}
   \caption{人机协同文档分流的三阶段流程。低置信度条目进入人工审阅，审阅动作与证据写入审计记录。}
   \label{fig:pipeline}
-  \figsource{作者自绘；人机分工见第~\ref{sec:division} 节。}
+  \figsource{作者自绘；人机分工见\secref{sec:division}。}
 \end{figure}
 
 \subsection{数据与人机分工}

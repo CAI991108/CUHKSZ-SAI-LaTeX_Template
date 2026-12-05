@@ -12,11 +12,18 @@
 %              is reduced. Useful when you do not have the SAI letterhead.
 %      plaincode  use listings instead of minted (no shell-escape/Pygments;
 %              useful on Overleaf plans that block shell-escape)
+%      links      colour the three link classes instead of hiding them
+%              (internal, citation, url); off by default, so printed copies and
+%              the v1.1 look are unchanged
+%      splitfrontmatter  give the abstract its own page, list only sections
+%              and subsections in the contents, and start the bibliography on
+%              a new page; off by default, so existing documents keep their
+%              pagination
 %
 %  Everything a student normally edits lives in metadata.tex, not here.
 % ============================================================================
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{sai-report}[2026/11/26 v1.1 SAI report template]
+\ProvidesPackage{sai-report}[2026/12/06 v1.2 SAI report template]
 
 % ---------------------------------------------------------------------------
 %  Options
@@ -24,10 +31,14 @@
 \newif\ifSAI@cjk
 \newif\ifSAI@logo
 \newif\ifSAI@plaincode
+\newif\ifSAI@links
+\newif\ifSAI@splitfront
 \SAI@logotrue
 \DeclareOption{cjk}{\SAI@cjktrue}
 \DeclareOption{nologo}{\SAI@logofalse}
 \DeclareOption{plaincode}{\SAI@plaincodetrue}
+\DeclareOption{links}{\SAI@linkstrue}
+\DeclareOption{splitfrontmatter}{\SAI@splitfronttrue}
 \DeclareOption*{\PackageWarning{sai-report}{Unknown option '\CurrentOption'}}
 \ProcessOptions\relax
 
@@ -47,6 +58,20 @@
 \providecommand{\SAIReportKeywordText}{}
 \providecommand{\SAIReportFooterLeft}{\SAIReportDate}
 \providecommand{\SAIReportFooterRight}{\SAIReportCourse}
+% Optional fields.  Empty by default, so a metadata file written for v1.1 keeps
+% compiling unchanged.  \SAIReportTerm / \SAIReportAY / \SAIReportType are
+% building blocks for the subtitle; see README for the one-line usage.
+\providecommand{\SAIReportDateLong}{}
+\providecommand{\SAIReportTerm}{}
+\providecommand{\SAIReportAY}{}
+\providecommand{\SAIReportType}{}
+% Size of the title on the title page.  \Huge suits one or two short lines; a
+% long technical title reads better with \LARGE.
+\providecommand{\SAIReportTitleSize}{\Huge}
+% The date printed on the title page: the long form when the author gave one.
+\providecommand{\SAIReportDateOnTitle}{%
+    \ifdefempty{\SAIReportDateLong}{\SAIReportDate}{\SAIReportDateLong}%
+}
 
 % ---------------------------------------------------------------------------
 %  Fonts: Latin Modern for Latin text and maths; Noto CJK vendored in fonts/
@@ -100,6 +125,18 @@
     \providecommand{\SAIReportKeywordSep}{：}
     \providecommand{\SAIReportBibliographyName}{参考文献}
     \providecommand{\SAIReportSourceName}{来源}
+    % Title-page field labels and the words used by the cross-reference macros.
+    \providecommand{\SAIReportAuthorLabel}{作者}
+    \providecommand{\SAIReportStudentIDLabel}{学号}
+    \providecommand{\SAIReportCourseLabel}{课程}
+    \providecommand{\SAIReportInstructorLabel}{导师}
+    \providecommand{\SAIReportDateLabel}{日期}
+    \providecommand{\SAIReportLabelFont}{}
+    \providecommand{\SAIrefSection}[1]{\hyperref[#1]{第~\ref*{#1}~节}}
+    \providecommand{\SAIrefFigure}[1]{\hyperref[#1]{图~\ref*{#1}}}
+    \providecommand{\SAIrefTable}[1]{\hyperref[#1]{表~\ref*{#1}}}
+    \providecommand{\SAIrefAppendix}[1]{\hyperref[#1]{附录~\ref*{#1}}}
+    \providecommand{\SAIrefSections}[2]{第~\hyperref[#1]{\ref*{#1}}~节与第~\hyperref[#2]{\ref*{#2}}~节}
     \ctexset{
         section       = { format = \Large\zhhei\bfseries },
         subsection    = { format = \large\zhhei\bfseries },
@@ -113,6 +150,18 @@
     \providecommand{\SAIReportKeywordSep}{: }
     \providecommand{\SAIReportBibliographyName}{References}
     \providecommand{\SAIReportSourceName}{Source}
+    % Title-page field labels and the words used by the cross-reference macros.
+    \providecommand{\SAIReportAuthorLabel}{Author}
+    \providecommand{\SAIReportStudentIDLabel}{Student ID}
+    \providecommand{\SAIReportCourseLabel}{Course}
+    \providecommand{\SAIReportInstructorLabel}{Instructor}
+    \providecommand{\SAIReportDateLabel}{Date}
+    \providecommand{\SAIReportLabelFont}{\scshape}
+    \providecommand{\SAIrefSection}[1]{\hyperref[#1]{Section~\ref*{#1}}}
+    \providecommand{\SAIrefFigure}[1]{\hyperref[#1]{Figure~\ref*{#1}}}
+    \providecommand{\SAIrefTable}[1]{\hyperref[#1]{Table~\ref*{#1}}}
+    \providecommand{\SAIrefAppendix}[1]{\hyperref[#1]{Appendix~\ref*{#1}}}
+    \providecommand{\SAIrefSections}[2]{\hyperref[#1]{Sections~\ref*{#1}} and \hyperref[#2]{\ref*{#2}}}
     % Latin Modern Sans headings, mirroring the Chinese \zhhei headings.
     \renewcommand\section{\@startsection{section}{1}{\z@}%
         {-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus.2ex}%
@@ -175,6 +224,19 @@
 \RequirePackage[hidelinks]{hyperref}
 \RequirePackage{bookmark}
 
+% ---------------------------------------------------------------------------
+%  Cross-references
+%
+%  Each macro wraps the whole phrase in one link ("Figure 3" is clickable as a
+%  unit, not just the number) and takes its wording from the language block, so
+%  the same source renders as "Section 4" or "第 4 节".
+% ---------------------------------------------------------------------------
+\newcommand{\secref}[1]{\SAIrefSection{#1}}
+\newcommand{\figref}[1]{\SAIrefFigure{#1}}
+\newcommand{\tabref}[1]{\SAIrefTable{#1}}
+\newcommand{\appref}[1]{\SAIrefAppendix{#1}}
+\newcommand{\secsref}[2]{\SAIrefSections{#1}{#2}}
+
 \captionsetup{font=small, labelfont=bf}
 \setlength{\emergencystretch}{3em}
 \raggedbottom
@@ -212,6 +274,26 @@
 \pagestyle{plain}
 
 % ---------------------------------------------------------------------------
+%  Front matter helpers
+%
+%  The entry points call these two macros instead of \tableofcontents and
+%  \printbibliography, so that [splitfrontmatter] can change the page flow in
+%  one place instead of in every document.
+% ---------------------------------------------------------------------------
+\newcommand{\SAIReportTOC}{%
+    \ifSAI@splitfront
+        \clearpage
+        \setcounter{tocdepth}{1}%
+    \fi
+    \tableofcontents
+    \clearpage
+}
+\newcommand{\SAIReportBibliography}{%
+    \ifSAI@splitfront\clearpage\fi
+    \printbibliography[title={\SAIReportBibliographyName},heading=bibintoc]%
+}
+
+% ---------------------------------------------------------------------------
 %  Title page
 % ---------------------------------------------------------------------------
 \renewcommand{\maketitle}{%
@@ -221,16 +303,28 @@
         \vspace*{1.2cm}
         \ifSAI@logo\ifdefempty{\SAIReportLogo}{}{\SAIReportTitleLogo\par}\fi
         \vspace{1.2cm}
-        {\Huge\SAIReportTitleFont\SAIReportTitle\par}
+        % The title is its own paragraph: put \\ where a line should break,
+        % and set \SAIReportTitleSize in metadata.tex if \Huge is too large.
+        {\SAIReportTitleSize\SAIReportTitleFont\SAIReportTitle\par}
         \vspace{0.6cm}
         {\Large\SAIReportSubtitleFont\SAIReportSubtitle\par}
-        \vspace{2cm}
-        {\large\SAIReportAuthor\par}
-        {\large\SAIReportStudentID\par}
+        \vspace{1.8cm}
+        % Labelled field block.  Two centred tables: the author above, the
+        % course metadata at the foot, with the title dominating the page.
+        {\large
+            \renewcommand{\arraystretch}{1.35}%
+            \begin{tabular}{@{}r@{\hspace{1.2em}}l@{}}
+                {\SAIReportLabelFont\SAIReportAuthorLabel}    & \SAIReportAuthor \\[2pt]
+                {\SAIReportLabelFont\SAIReportStudentIDLabel} & \SAIReportStudentID \\
+            \end{tabular}\par}
         \vfill
-        {\large\SAIReportCourse\par}
-        {\large\SAIReportInstructor\par}
-        {\large\SAIReportDate\par}
+        {\large
+            \renewcommand{\arraystretch}{1.35}%
+            \begin{tabular}{@{}r@{\hspace{1.2em}}l@{}}
+                {\SAIReportLabelFont\SAIReportCourseLabel}     & \SAIReportCourse \\[2pt]
+                {\SAIReportLabelFont\SAIReportInstructorLabel} & \SAIReportInstructor \\[2pt]
+                {\SAIReportLabelFont\SAIReportDateLabel}       & \SAIReportDateOnTitle \\
+            \end{tabular}\par}
         \vspace*{0.8cm}
     \end{titlepage}
     \pagenumbering{arabic}%
@@ -241,8 +335,25 @@
 \author{\SAIReportAuthor}
 \date{\SAIReportDate}
 
+% Link appearance.  The default hides borders (print-first, the v1.1 look);
+% the [links] option colours internal, citation and url targets instead.
+\definecolor{SAIlink}{RGB}{31,78,121}
+\definecolor{SAIcite}{RGB}{46,107,48}
+\definecolor{SAIurl}{RGB}{138,28,28}
+\ifSAI@links
+    \hypersetup{
+        colorlinks=true,
+        linkcolor={SAIlink},
+        citecolor={SAIcite},
+        urlcolor={SAIurl},
+        filecolor={SAIurl},
+        pdfborder={0 0 0}
+    }
+\else
+    \hypersetup{hidelinks}
+\fi
+
 \hypersetup{
-    hidelinks,
     pdftitle={\SAIReportTitle},
     pdfauthor={\SAIReportAuthor},
     pdfsubject={\SAIReportCourse},
@@ -273,6 +384,11 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcolumntype{B}{>{\raggedright\arraybackslash}p{3.2cm}}
 \newcolumntype{N}{>{\centering\arraybackslash}p{1.5cm}}
+% Fixed-width columns for tables that need an exact measure (L = left,
+% C = centred).  Use \formaltable as usual; the width argument keeps narrow
+% columns from stretching to the full text block.
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
 
 \newcommand{\formaltable}{%
     \small

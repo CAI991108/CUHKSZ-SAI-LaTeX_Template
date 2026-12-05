@@ -8,6 +8,8 @@ differs:
   * the order of ``\\label{...}`` keys;
   * the multiset of ``\\cite{...}`` keys;
   * the multiset of ``\\ref{...}`` keys;
+  * the multiset of cross-reference macro keys (``\\secref``, ``\\figref``,
+    ``\\tabref``, ``\\appref``) and of ``\\secsref{...}{...}`` pairs;
   * the counts of figure, table and longtable environments.
 
 Usage:
@@ -44,6 +46,12 @@ def collect(lang: str) -> dict[str, object]:
         "labels": re.findall(r"\\label\{([^}]*)\}", text),
         "cites": sorted(re.findall(r"\\cite\{([^}]*)\}", text)),
         "refs": sorted(re.findall(r"\\ref\{([^}]*)\}", text)),
+        "refmacros": sorted(
+            re.findall(r"\\(?:secref|figref|tabref|appref)\{([^}]*)\}", text)
+        ),
+        "secsrefs": sorted(
+            re.findall(r"\\secsref\{([^}]*)\}\{([^}]*)\}", text)
+        ),
         "figures": len(re.findall(r"\\begin\{figure\}", text)),
         "tables": len(re.findall(r"\\begin\{table\}", text)),
         "longtables": len(re.findall(r"\\begin\{longtable\}", text)),
@@ -63,7 +71,7 @@ def main() -> int:
         problems.append(
             f"label order differs:\n  zh={zh['labels']}\n  en={en['labels']}"
         )
-    for key in ("cites", "refs"):
+    for key in ("cites", "refs", "refmacros", "secsrefs"):
         if zh[key] != en[key]:
             problems.append(f"{key} differ:\n  zh={zh[key]}\n  en={en[key]}")
     for key, name in (("figures", "figure"), ("tables", "table"), ("longtables", "longtable")):
@@ -80,6 +88,8 @@ def main() -> int:
         "Bilingual parity OK: "
         f"{len(zh['levels'])} headings, {len(zh['labels'])} labels, "
         f"{len(zh['cites'])} citations, {len(zh['refs'])} references, "
+        f"{len(zh['refmacros'])} cross-reference macros, "
+        f"{len(zh['secsrefs'])} multi-section references, "
         f"{zh['figures']} figure(s), {zh['tables'] + zh['longtables']} table(s)."
     )
     return 0
